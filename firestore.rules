@@ -23,13 +23,14 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // The storefront at "/" is browsable without an account.
     match /categories/{categoryId} {
-      allow read: if signedIn();
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /products/{productId} {
-      allow read: if signedIn();
+      allow read: if true;
       allow create: if signedIn() && request.resource.data.sellerId == request.auth.uid;
       // Buyers decrement stock when ordering, so a stock-only edit is allowed.
       allow update: if signedIn() && (
