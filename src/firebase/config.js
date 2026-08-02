@@ -15,6 +15,10 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
+// This project's Firestore instance is a named database ("default"), not
+// Firebase's implicit "(default)" one, so the id has to be passed explicitly.
+const databaseId = import.meta.env.VITE_FIREBASE_DATABASE_ID || 'default';
+
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+export const db = getFirestore(app, databaseId);
 export default app;
