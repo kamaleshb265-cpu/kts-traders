@@ -63,7 +63,7 @@ export function AuthProvider({ children }) {
         try {
           const profile = await fetchUserProfile(user.uid);
           if (!profile) {
-            setProfileError('Your account has no profile record yet. Ask an admin to set one up.');
+            setProfileError(`No profile found at users/${user.uid} — ask an admin to create it.`);
           }
         } catch (err) {
           // Without this the app renders a permanent "Redirecting..." screen.

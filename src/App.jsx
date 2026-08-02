@@ -40,7 +40,7 @@ function RoleRedirect() {
   if (profileError) {
     return (
       <div className="page" style={{ maxWidth: 480, margin: '80px auto', textAlign: 'center' }}>
-        <div className="alert alert-error">{profileError}</div>
+        <div className="alert alert-error" style={{ userSelect: 'all', wordBreak: 'break-all' }}>{profileError}</div>
         <button className="btn btn-secondary" onClick={logout}>Sign out</button>
       </div>
     );
