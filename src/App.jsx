@@ -28,7 +28,7 @@ import Profile from './pages/buyer/Profile';
 
 // Redirect logged-in users to their dashboard
 function RoleRedirect() {
-  const { userProfile } = useAuth();
+  const { userProfile, profileError, logout } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
     if (userProfile) {
@@ -36,6 +36,15 @@ function RoleRedirect() {
       navigate(map[userProfile.role] || '/', { replace: true });
     }
   }, [userProfile]);
+
+  if (profileError) {
+    return (
+      <div className="page" style={{ maxWidth: 480, margin: '80px auto', textAlign: 'center' }}>
+        <div className="alert alert-error">{profileError}</div>
+        <button className="btn btn-secondary" onClick={logout}>Sign out</button>
+      </div>
+    );
+  }
   return <div className="page-loading">Redirecting...</div>;
 }
 

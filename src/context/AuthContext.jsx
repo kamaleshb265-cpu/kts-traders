@@ -19,6 +19,7 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [profileError, setProfileError] = useState('');
 
   async function register(email, password, name, role = 'buyer', phone = '') {
     const userCred = await createUserWithEmailAndPassword(auth, email, password);
@@ -57,8 +58,22 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
+      setProfileError('');
       if (user) {
-        await fetchUserProfile(user.uid);
+        try {
+          const profile = await fetchUserProfile(user.uid);
+          if (!profile) {
+            setProfileError('Your account has no profile record yet. Ask an admin to set one up.');
+          }
+        } catch (err) {
+          // Without this the app renders a permanent "Redirecting..." screen.
+          setUserProfile(null);
+          setProfileError(
+            err?.code === 'unavailable'
+              ? 'Cannot reach the database. Check your internet connection and try again.'
+              : `Could not load your profile: ${err?.message || err}`
+          );
+        }
       } else {
         setUserProfile(null);
       }
@@ -70,6 +85,7 @@ export function AuthProvider({ children }) {
   const value = {
     currentUser,
     userProfile,
+    profileError,
     register,
     login,
     logout,
