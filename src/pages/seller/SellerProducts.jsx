@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, query, where, serverTimestamp } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '../../firebase/config';
+import { db } from '../../firebase/config';
 import { useAuth } from '../../context/AuthContext';
+import { compressImage } from '../../utils/imageUtils';
 
 const EMPTY = { name: '', brand: '', description: '', price: '', discount: '', stock: '', categoryId: '', gst: '18', images: [] };
 
@@ -38,10 +38,7 @@ export default function SellerProducts() {
       let images = form.images;
 
       if (imageFile) {
-        const storageRef = ref(storage, `products/${currentUser.uid}/${Date.now()}_${imageFile.name}`);
-        await uploadBytes(storageRef, imageFile);
-        const url = await getDownloadURL(storageRef);
-        images = [url];
+        images = [await compressImage(imageFile)];
       }
 
       const catName = categories.find(c => c.id === form.categoryId)?.name || '';

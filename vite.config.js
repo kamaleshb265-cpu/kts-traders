@@ -4,7 +4,9 @@ import path from 'path'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const demoMode = !env.VITE_FIREBASE_API_KEY || env.VITE_FIREBASE_API_KEY === 'YOUR_API_KEY'
+  // Opt in explicitly; otherwise the real cloud database is always used so a
+  // missing env var can never silently downgrade a deploy to local-only data.
+  const demoMode = env.VITE_DEMO_MODE === 'true'
 
   console.log(demoMode ? '🟡 Running in DEMO MODE (localStorage)' : '🟢 Running with real Firebase')
 
@@ -19,7 +21,6 @@ export default defineConfig(({ mode }) => {
         'firebase/app':       path.resolve('./src/firebase/mockApp.js'),
         'firebase/auth':      path.resolve('./src/firebase/mockAuth.js'),
         'firebase/firestore': path.resolve('./src/firebase/mockFirestore.js'),
-        'firebase/storage':   path.resolve('./src/firebase/mockStorage.js'),
       }
     } : {}
   }

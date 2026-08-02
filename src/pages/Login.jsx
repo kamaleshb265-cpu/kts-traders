@@ -116,15 +116,6 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Demo credentials */}
-        <div style={{ marginTop: 20, padding: 14, background: '#f9fafb', borderRadius: 12, textAlign: 'center' }}>
-          <p style={{ fontSize: 12, color: '#9ca3af', marginBottom: 8 }}>Demo Login Credentials</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
-            <span>👑 Admin: <strong>admin@ktstraders.com</strong> / <strong>Admin@123</strong></span>
-            <span>🏪 Seller: <strong>seller@ktstraders.com</strong> / <strong>Seller@123</strong></span>
-            <span>🛍️ Buyer: <strong>buyer@ktstraders.com</strong> / <strong>Buyer@123</strong></span>
-          </div>
-        </div>
       </div>
     </div>
   );

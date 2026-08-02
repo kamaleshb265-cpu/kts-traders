@@ -3,11 +3,11 @@ import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, serverTimestamp
 import { db } from '../../firebase/config';
 
 const DEFAULT_CATEGORIES = [
-  { name: 'Grocery', sub: ['Fruits', 'Vegetables', 'Snacks', 'Drinks', 'Dairy Products'] },
-  { name: 'Household Items', sub: [] },
-  { name: 'Personal Care', sub: [] },
-  { name: 'Electronics', sub: [] },
-  { name: 'Fashion', sub: [] },
+  { name: 'Vessel Equipment', sub: ['Marine Rope', 'Anchor', 'Chain', 'Safety Helmet', 'Life Jacket', 'Marine Paint', 'Navigation Light'] },
+  { name: 'Plastic Products', sub: ['Plastic Bucket', 'Plastic Drum', 'Water Can', 'Storage Box', 'Plastic Mug'] },
+  { name: 'Home Products', sub: ['Door Mat', 'Dust Bin', 'Broom', 'Cleaning Brush', 'Floor Mop'] },
+  { name: 'Cleaning Products', sub: ['Floor Cleaner', 'Sponge', 'Soap', 'Detergent'] },
+  { name: 'Utility Products', sub: ['Water Bottle', 'Storage Container', 'Kitchen Items'] },
 ];
 
 export default function CategoryManagement() {
