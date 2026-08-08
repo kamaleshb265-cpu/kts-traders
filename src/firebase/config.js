@@ -4,7 +4,7 @@ import { getFirestore } from 'firebase/firestore';
 
 // Firebase web config is not secret — it ships inside the client bundle by
 // design. Access is controlled by Firestore rules and authorised domains.
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCDvteIa2hwKpp5v4uqaOlrhJwRLvBD2Tk",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "kts-traders.firebaseapp.com",
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "kts-traders",

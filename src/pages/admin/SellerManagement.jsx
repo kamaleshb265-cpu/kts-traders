@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { collection, getDocs, query, where, doc, updateDoc, deleteDoc, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, getDocs, query, where, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../../firebase/config';
+import { createUserAccount } from '../../utils/createUserAccount';
 
 const EMPTY_FORM = { name: '', email: '', password: '', phone: '' };
 
@@ -27,14 +28,12 @@ export default function SellerManagement() {
     if (form.password.length < 6) return setFormError('Password must be at least 6 characters.');
     setSaving(true);
     try {
-      await addDoc(collection(db, 'users'), {
+      await createUserAccount({
         name: form.name,
         email: form.email,
-        _pwd: form.password,
+        password: form.password,
         phone: form.phone,
         role: 'seller',
-        status: 'active',
-        createdAt: serverTimestamp(),
       });
       setForm(EMPTY_FORM);
       setShowForm(false);

@@ -6,7 +6,7 @@ import {
   onAuthStateChanged,
   sendPasswordResetEmail,
 } from 'firebase/auth';
-import { doc, getDoc, getDocFromServer, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, getDocFromServer, setDoc, serverTimestamp, collection, query, where, getDocs, deleteDoc, limit } from 'firebase/firestore';
 import { auth, db } from '../firebase/config';
 
 const AuthContext = createContext();
@@ -63,6 +63,22 @@ export function AuthProvider({ children }) {
     return null;
   }
 
+  async function migrateProfileByEmail(user) {
+    const snap = await getDocs(
+      query(collection(db, 'users'), where('email', '==', user.email), limit(1))
+    );
+    if (snap.empty) return null;
+
+    const old = snap.docs[0];
+    const { _pwd, ...data } = old.data();
+    const profile = { ...data, email: user.email };
+    const ref = doc(db, 'users', user.uid);
+    await setDoc(ref, profile);
+    if (old.id !== user.uid) await deleteDoc(old.ref);
+    setUserProfile({ id: user.uid, ...profile });
+    return profile;
+  }
+
   async function createDefaultProfile(user) {
     const isAdmin = user.email === BOOTSTRAP_ADMIN_EMAIL;
     const profile = {
@@ -86,6 +102,9 @@ export function AuthProvider({ children }) {
       if (user) {
         try {
           let profile = await fetchUserProfile(user.uid);
+          if (!profile) {
+            profile = await migrateProfileByEmail(user);
+          }
           if (!profile) {
             profile = await createDefaultProfile(user);
           }
