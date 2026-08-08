@@ -6,10 +6,11 @@ import {
   onAuthStateChanged,
   sendPasswordResetEmail,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, getDocFromServer, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../firebase/config';
 
 const AuthContext = createContext();
+const BOOTSTRAP_ADMIN_EMAIL = 'admin@ktstraders.com';
 
 export function useAuth() {
   return useContext(AuthContext);
@@ -47,12 +48,35 @@ export function AuthProvider({ children }) {
   }
 
   async function fetchUserProfile(uid) {
-    const snap = await getDoc(doc(db, 'users', uid));
+    const ref = doc(db, 'users', uid);
+    // Prefer the server so a stale offline cache cannot keep saying "missing".
+    let snap;
+    try {
+      snap = await getDocFromServer(ref);
+    } catch {
+      snap = await getDoc(ref);
+    }
     if (snap.exists()) {
       setUserProfile({ id: snap.id, ...snap.data() });
       return snap.data();
     }
     return null;
+  }
+
+  async function createDefaultProfile(user) {
+    const isAdmin = user.email === BOOTSTRAP_ADMIN_EMAIL;
+    const profile = {
+      name: isAdmin ? 'Admin' : (user.displayName || user.email?.split('@')[0] || 'User'),
+      email: user.email,
+      role: isAdmin ? 'admin' : 'buyer',
+      phone: '',
+      status: 'active',
+      createdAt: serverTimestamp(),
+    };
+    const ref = doc(db, 'users', user.uid);
+    await setDoc(ref, profile);
+    setUserProfile({ id: user.uid, ...profile });
+    return profile;
   }
 
   useEffect(() => {
@@ -61,9 +85,9 @@ export function AuthProvider({ children }) {
       setProfileError('');
       if (user) {
         try {
-          const profile = await fetchUserProfile(user.uid);
+          let profile = await fetchUserProfile(user.uid);
           if (!profile) {
-            setProfileError(`No profile found at users/${user.uid} — ask an admin to create it.`);
+            profile = await createDefaultProfile(user);
           }
         } catch (err) {
           // Without this the app renders a permanent "Redirecting..." screen.
